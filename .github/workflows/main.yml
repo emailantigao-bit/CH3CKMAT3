@@ -1,0 +1,45 @@
+
+name: Build CH3CKMAT3
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Find project
+        run: |
+          find . -name "*.xcodeproj" -o -name "*.xcworkspace"
+
+      - name: Build
+        run: |
+          xcodebuild \
+            -project Dopamine.xcodeproj \
+            -scheme Dopamine \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -r CH3CKMAT3.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: CH3CKMAT3-IPA
+          path: CH3CKMAT3.ipa
