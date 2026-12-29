@@ -10,6 +10,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Select Xcode
         run: |
@@ -23,6 +25,20 @@ jobs:
       - name: Unzip project
         run: |
           unzip CH3CKMAT3-UI-source-repackaged.zip
+
+      - name: Init and update submodules
+        run: |
+          cd Dopamine-3.x
+          if [ ! -d .git ]; then
+            git init
+            git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | while read path_key path; do
+              url_key=$(echo "$path_key" | sed 's/\.path/.url/')
+              url=$(git config -f .gitmodules --get "$url_key")
+              rm -rf "$path"
+              git submodule add "$url" "$path"
+            done
+          fi
+          git submodule update --init --recursive --depth 1
 
       - name: Build BaseBin
         run: |
