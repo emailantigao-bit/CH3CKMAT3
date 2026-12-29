@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
 
     steps:
       - name: Checkout
@@ -17,12 +17,17 @@ jobs:
           xcode-select -p
           xcodebuild -version
 
+      - name: Unzip project
+        run: |
+          unzip CH3CKMAT3-UI-source-repackaged.zip
+      
       - name: Find project
         run: |
           find . -name "*.xcodeproj" -o -name "*.xcworkspace"
 
       - name: Build
         run: |
+          cd Dopamine-3.x
           xcodebuild \
             -project Dopamine.xcodeproj \
             -scheme Dopamine \
