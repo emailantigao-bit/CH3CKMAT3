@@ -47,19 +47,12 @@ jobs:
 
       - name: Build App
         run: |
-          cd Dopamine-3.x
-          xcodebuild \
-            -project Application/Dopamine.xcodeproj \
-            -scheme Dopamine \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+          cd Dopamine-3.x/Applications
+          make
 
       - name: Package IPA
         run: |
-          cd Dopamine-3.x
+          cd Dopamine-3.x/Applications
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/*.app Payload/
           zip -r ../CH3CKMAT3.ipa Payload
